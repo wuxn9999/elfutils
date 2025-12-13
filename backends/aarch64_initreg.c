@@ -107,7 +107,11 @@ aarch64_set_initial_registers_tid (pid_t tid __attribute__ ((unused)),
   /* RA_SIGN_STATE cannot be found */
 
   /* FP registers (only 64bits are used).  */
-  struct user_fpsimd_struct fregs;
+  struct {
+    __uint128_t vregs[32];
+    uint32_t fpsr;
+    uint32_t fpcr;
+  } fregs;
   iovec.iov_base = &fregs;
   iovec.iov_len = sizeof (fregs);
   if (ptrace (PTRACE_GETREGSET, tid, NT_FPREGSET, &iovec) != 0)
@@ -115,7 +119,7 @@ aarch64_set_initial_registers_tid (pid_t tid __attribute__ ((unused)),
 
   Dwarf_Word dwarf_fregs[32];
   for (int r = 0; r < 32; r++)
-    dwarf_fregs[r] = fregs.vregs[r] & 0xFFFFFFFF;
+    dwarf_fregs[r] = (Dwarf_Word)(fregs.vregs[r] & 0xFFFFFFFF);
 
   if (! setfunc (64, 32, dwarf_fregs, arg))
     return false;
