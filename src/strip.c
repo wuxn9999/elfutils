@@ -204,6 +204,10 @@ free_patterns (void)
   free_sec_patterns (remove_secs);
 }
 
+#ifndef FNM_EXTMATCH
+#define FNM_EXTMATCH 0
+#endif
+
 static bool
 section_name_matches (struct section_pattern *patterns, const char *name)
 {
