@@ -175,6 +175,10 @@ parse_opt (int key, char *arg __attribute__ ((unused)),
   return 0;
 }
 
+#ifndef FNM_EXTMATCH
+#define FNM_EXTMATCH 0
+#endif
+
 static bool
 section_name_matches (const char *name)
 {
